@@ -1,6 +1,7 @@
 'use client';
 
 import { Play } from 'lucide-react';
+import { genreToSlug } from '@/lib/site-config';
 import type { NavSection } from './TopNav';
 
 interface FooterProps {
@@ -19,12 +20,12 @@ export default function Footer({ onSelectNav, onSelectGenre }: FooterProps) {
                 <Play className="ml-0.5 h-3.5 w-3.5 fill-current" />
               </span>
               <span className="font-[family-name:var(--font-display)] text-lg font-bold tracking-tight text-white">
-                My<span className="text-cyan-400">Flixerz</span>
+                My<span className="text-cyan-400">Flixer</span>
               </span>
             </div>
             <p className="mt-3 max-w-sm text-xs leading-relaxed text-slate-400">
-              MyFlixerz is a fast cinema discovery and streaming index offering instant search,
-              curated HD releases, multi-server playback controls, and personal watchlists.
+              MyFlixer (myflixere.com) is a fast cinema discovery and streaming index offering instant
+              search, curated HD releases, multi-server playback controls, and personal watchlists.
             </p>
           </div>
 
@@ -33,19 +34,40 @@ export default function Footer({ onSelectNav, onSelectGenre }: FooterProps) {
               <h3 className="font-semibold text-white">Browse</h3>
               <ul className="mt-3 space-y-2 text-slate-400">
                 <li>
-                  <button type="button" onClick={() => onSelectNav('movies')} className="hover:text-cyan-400">
+                  <a
+                    href="/movies"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onSelectNav('movies');
+                    }}
+                    className="hover:text-cyan-400"
+                  >
                     Movies
-                  </button>
+                  </a>
                 </li>
                 <li>
-                  <button type="button" onClick={() => onSelectNav('tv')} className="hover:text-cyan-400">
+                  <a
+                    href="/tv-shows"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onSelectNav('tv');
+                    }}
+                    className="hover:text-cyan-400"
+                  >
                     TV Shows
-                  </button>
+                  </a>
                 </li>
                 <li>
-                  <button type="button" onClick={() => onSelectNav('top-imdb')} className="hover:text-cyan-400">
+                  <a
+                    href="/top-imdb"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onSelectNav('top-imdb');
+                    }}
+                    className="hover:text-cyan-400"
+                  >
                     Top IMDb
-                  </button>
+                  </a>
                 </li>
                 <li>
                   <button type="button" onClick={() => onSelectNav('watchlist')} className="hover:text-cyan-400">
@@ -60,13 +82,16 @@ export default function Footer({ onSelectNav, onSelectGenre }: FooterProps) {
               <ul className="mt-3 space-y-2 text-slate-400">
                 {['Action', 'Sci-Fi', 'Thriller', 'Crime'].map((genre) => (
                   <li key={genre}>
-                    <button
-                      type="button"
-                      onClick={() => onSelectGenre(genre)}
+                    <a
+                      href={`/genre/${genreToSlug(genre)}`}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        onSelectGenre(genre);
+                      }}
                       className="hover:text-cyan-400"
                     >
                       {genre}
-                    </button>
+                    </a>
                   </li>
                 ))}
               </ul>
@@ -78,7 +103,9 @@ export default function Footer({ onSelectNav, onSelectGenre }: FooterProps) {
               All video streams in this showcase use open-source sample media for interactive player
               demonstration.
             </p>
-            <p className="mt-3 text-slate-400">© {new Date().getFullYear()} MyFlixerz</p>
+            <p className="mt-3 text-slate-400">
+              © {new Date().getFullYear()} MyFlixer · myflixere.com
+            </p>
           </div>
         </div>
       </div>

@@ -1,11 +1,11 @@
 import type { StaticImageData } from 'next/image';
 
-import heroApexHorizon from '@/src/assets/images/hero_apex_horizon_1796920757741.jpg';
-import posterApexHorizon from '@/src/assets/images/poster_apex_horizon_1796920756468.jpg';
-import posterCrimsonHarbor from '@/src/assets/images/poster_crimson_harbor_1796920757971.jpg';
-import posterVelvetProtocol from '@/src/assets/images/poster_velvet_protocol_1796920757718.jpg';
-import posterHollowOrbit from '@/src/assets/images/poster_hollow_orbit_1796920758482.jpg';
-import posterIronMonsoon from '@/src/assets/images/poster_iron_monsoon_1796920759090.jpg';
+import heroApexHorizon from '@/src/assets/images/hero_apex_horizon_1796955084650.jpg';
+import posterApexHorizon from '@/src/assets/images/poster_apex_horizon_1796955085122.jpg';
+import posterCrimsonHarbor from '@/src/assets/images/poster_crimson_harbor_1796955086346.jpg';
+import posterVelvetProtocol from '@/src/assets/images/poster_velvet_protocol_1796955086352.jpg';
+import posterHollowOrbit from '@/src/assets/images/poster_hollow_orbit_1796955085469.jpg';
+import posterIronMonsoon from '@/src/assets/images/poster_iron_monsoon_1796955086251.jpg';
 
 export type MediaType = 'movie' | 'tv';
 export type VideoQuality = '4K' | 'HD' | 'CAM';
@@ -790,8 +790,8 @@ export const CATALOG: MediaItem[] = [
 ];
 
 export const HERO_SPOTLIGHTS: MediaItem[] = [
-  CATALOG[0], // Apex Horizon (has 16:9 hero backdrop!)
-  CATALOG[1], // Crimson Harbor
-  CATALOG[3], // Hollow Orbit
-  CATALOG[2], // The Velvet Protocol
+  CATALOG[0],
+  CATALOG[1],
+  CATALOG[3],
+  CATALOG[2],
 ];

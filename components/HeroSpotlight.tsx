@@ -44,18 +44,17 @@ export default function HeroSpotlight({
 
   return (
     <section className="relative border-b border-white/[0.06] bg-[#0f1014]">
-      {/* MyFlixerz Signature Search Header Strip */}
       <div className="mx-auto max-w-[1380px] px-4 pt-6 pb-5 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-3xl">
           <div className="relative">
-            <label htmlFor="myflixerz-search" className="sr-only">
+            <label htmlFor="myflixer-search" className="sr-only">
               Search movies and TV shows
             </label>
             <div className="flex items-center overflow-hidden rounded-xl border border-white/12 bg-[#171920] shadow-lg shadow-black/30 focus-within:border-cyan-400/70 focus-within:ring-2 focus-within:ring-cyan-500/20">
               <Search className="ml-4 h-5 w-5 shrink-0 text-slate-400" />
               <input
                 ref={searchInputRef}
-                id="myflixerz-search"
+                id="myflixer-search"
                 type="text"
                 value={searchQuery}
                 onFocus={() => setSearchFocused(true)}
@@ -86,7 +85,6 @@ export default function HeroSpotlight({
               </button>
             </div>
 
-            {/* Instant Predictive Search Dropdown */}
             {searchFocused && searchQuery.trim().length > 0 && (
               <div className="absolute right-0 left-0 z-30 mt-2 overflow-hidden rounded-xl border border-white/12 bg-[#171920] shadow-2xl shadow-black/70">
                 {instantMatches.length > 0 ? (
@@ -128,10 +126,8 @@ export default function HeroSpotlight({
         </div>
       </div>
 
-      {/* Featured Spotlight Cinema Stage */}
       <div className="mx-auto max-w-[1380px] px-4 pb-8 sm:px-6 lg:px-8">
         <div className="relative overflow-hidden rounded-2xl border border-white/[0.08] bg-[#14161d]">
-          {/* 16:9 Cinema Backdrop Layer */}
           <div className="relative min-h-[380px] sm:min-h-[430px] lg:min-h-[470px]">
             {featured.backdropImage ? (
               <Image
@@ -152,11 +148,9 @@ export default function HeroSpotlight({
               />
             )}
 
-            {/* Measured contrast scrims */}
             <div className="absolute inset-0 bg-gradient-to-r from-[#0d0f14] via-[#0d0f14]/82 to-[#0d0f14]/20" />
             <div className="absolute inset-0 bg-gradient-to-t from-[#0d0f14] via-transparent to-black/35" />
 
-            {/* Foreground Spotlight Content */}
             <div className="relative z-10 flex h-full min-h-[380px] flex-col justify-end p-6 sm:min-h-[430px] sm:p-10 lg:min-h-[470px] lg:max-w-2xl">
               <div className="flex flex-wrap items-center gap-2 font-mono text-xs text-cyan-300 tabular-nums">
                 <span className="font-semibold text-white">{featured.quality}</span>
@@ -178,7 +172,6 @@ export default function HeroSpotlight({
                 {featured.synopsis}
               </p>
 
-              {/* Actions */}
               <div className="mt-6 flex flex-wrap items-center gap-3">
                 <button
                   type="button"
@@ -218,7 +211,6 @@ export default function HeroSpotlight({
               </div>
             </div>
 
-            {/* Spotlight Title Selector */}
             <div className="relative z-10 flex items-center gap-2 border-t border-white/[0.08] bg-black/55 px-6 py-3 backdrop-blur-sm lg:absolute lg:right-6 lg:bottom-6 lg:rounded-xl lg:border lg:px-3 lg:py-2">
               {HERO_SPOTLIGHTS.map((item, idx) => {
                 const active = idx === spotlightIndex;

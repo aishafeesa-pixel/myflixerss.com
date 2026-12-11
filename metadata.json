@@ -1,6 +1,6 @@
 {
-  "name": "MyFlixerz",
-  "description": "Stream movies and TV series in HD with instant search, multi-server playback, episode guides, and personal watchlist.",
+  "name": "MyFlixer",
+  "description": "Stream HD movies and TV series on MyFlixer (myflixere.com) with instant search, multi-server playback, episode guides, and personal watchlist.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

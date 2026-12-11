@@ -36,7 +36,6 @@ export default function TopNav({
   return (
     <header className="sticky top-0 z-40 border-b border-white/[0.07] bg-[#0f1014]/92 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-[1380px] items-center justify-between gap-8 px-4 sm:px-6 lg:px-8">
-        {/* Zone 1: Brand Wordmark */}
         <button
           type="button"
           onClick={() => handleNavClick('home')}
@@ -46,11 +45,10 @@ export default function TopNav({
             <Play className="ml-0.5 h-4 w-4 fill-current" />
           </span>
           <span className="font-[family-name:var(--font-display)] text-xl font-bold tracking-tight text-white">
-            My<span className="text-cyan-400">Flixerz</span>
+            My<span className="text-cyan-400">Flixer</span>
           </span>
         </button>
 
-        {/* Zone 2: 5 concise single-line navigation links */}
         <nav className="hidden items-center gap-7 md:flex" aria-label="Primary navigation">
           {navItems.map((item) => {
             const isActive = activeNav === item.id;
@@ -71,7 +69,6 @@ export default function TopNav({
           })}
         </nav>
 
-        {/* Zone 3: 1 primary action + mobile menu toggle */}
         <div className="flex shrink-0 items-center gap-3">
           <button
             type="button"
@@ -93,7 +90,6 @@ export default function TopNav({
         </div>
       </div>
 
-      {/* Mobile Navigation Drawer */}
       {mobileMenuOpen && (
         <nav className="border-t border-white/[0.07] bg-[#14161d] px-4 py-3 md:hidden" aria-label="Mobile navigation">
           <div className="flex flex-col gap-1">

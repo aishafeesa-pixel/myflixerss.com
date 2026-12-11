@@ -24,34 +24,33 @@ export default function MediaCard({
   return (
     <article className="group flex flex-col">
       <div className="relative aspect-[3/4] w-full overflow-hidden rounded-lg bg-[#171920] ring-1 ring-white/[0.07] transition-all duration-200 group-hover:ring-cyan-400/50">
-        <button
-          type="button"
-          onClick={() => onSelect(item)}
+        <a
+          href={`/watch/${item.slug}`}
+          onClick={(e) => {
+            e.preventDefault();
+            onSelect(item);
+          }}
           aria-label={`Watch ${item.title}`}
           className="block h-full w-full text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
         >
           <PosterArtwork item={item} priority={priority} />
 
-          {/* Subtle top-right quality marker */}
           <span className="pointer-events-none absolute top-2.5 right-2.5 rounded bg-black/75 px-1.5 py-0.5 font-mono text-[10px] font-medium tracking-wide text-white backdrop-blur-sm">
             {item.quality}
           </span>
 
-          {/* TV series episode marker on bottom-left of poster */}
           {item.type === 'tv' && item.latestSeason && item.latestEpisode && (
             <span className="pointer-events-none absolute bottom-2.5 left-2.5 rounded bg-black/75 px-1.5 py-0.5 font-mono text-[10px] font-medium text-cyan-300 backdrop-blur-sm tabular-nums">
               SS {item.latestSeason} · EP {item.latestEpisode}
             </span>
           )}
 
-          {/* Hover play scrim */}
           <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/45 opacity-0 transition-opacity duration-200 group-hover:opacity-100">
             <span className="flex h-12 w-12 items-center justify-center rounded-full bg-cyan-500 text-slate-950 shadow-lg shadow-cyan-500/30 transition-transform duration-200 group-hover:scale-105">
               <Play className="ml-0.5 h-5 w-5 fill-current" />
             </span>
           </div>
 
-          {/* Continue watching progress bar */}
           {typeof progressPercent === 'number' && progressPercent > 0 && (
             <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1 bg-white/15">
               <div
@@ -60,9 +59,8 @@ export default function MediaCard({
               />
             </div>
           )}
-        </button>
+        </a>
 
-        {/* Quick watchlist toggle */}
         <button
           type="button"
           onClick={(e) => {
@@ -81,15 +79,17 @@ export default function MediaCard({
         </button>
       </div>
 
-      {/* Card Title & unboxed metadata (no pill sandwich) */}
       <div className="mt-2.5 flex flex-col gap-0.5 px-0.5">
-        <button
-          type="button"
-          onClick={() => onSelect(item)}
+        <a
+          href={`/watch/${item.slug}`}
+          onClick={(e) => {
+            e.preventDefault();
+            onSelect(item);
+          }}
           className="truncate text-left font-[family-name:var(--font-display)] text-[14px] font-semibold text-slate-100 transition-colors hover:text-cyan-400 focus-visible:outline-none focus-visible:text-cyan-400"
         >
           {item.title}
-        </button>
+        </a>
         <div className="flex items-center gap-1.5 truncate font-mono text-[12px] text-slate-400 tabular-nums">
           <span>{item.year}</span>
           <span aria-hidden="true">·</span>

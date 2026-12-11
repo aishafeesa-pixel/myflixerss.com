@@ -36,7 +36,7 @@ export default function FilterToolbar({
   return (
     <section className="mx-auto max-w-[1380px] px-4 pt-6 sm:px-6 lg:px-8" aria-label="Catalog filters">
       <div className="rounded-xl border border-white/[0.08] bg-[#151821] p-4 sm:p-5">
-        <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-white/[0.06]">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.06] pb-4">
           <div className="flex items-center gap-3">
             <h2 className="font-[family-name:var(--font-display)] text-base font-semibold text-white">
               Filter Library
@@ -59,7 +59,6 @@ export default function FilterToolbar({
         </div>
 
         <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-          {/* Type */}
           <label className="flex flex-col gap-1.5 text-xs font-medium text-slate-400">
             <span>Type</span>
             <select
@@ -75,7 +74,6 @@ export default function FilterToolbar({
             </select>
           </label>
 
-          {/* Genre */}
           <label className="flex flex-col gap-1.5 text-xs font-medium text-slate-400">
             <span>Genre</span>
             <select
@@ -92,7 +90,6 @@ export default function FilterToolbar({
             </select>
           </label>
 
-          {/* Release Year */}
           <label className="flex flex-col gap-1.5 text-xs font-medium text-slate-400">
             <span>Released</span>
             <select
@@ -109,7 +106,6 @@ export default function FilterToolbar({
             </select>
           </label>
 
-          {/* Country */}
           <label className="flex flex-col gap-1.5 text-xs font-medium text-slate-400">
             <span>Country</span>
             <select
@@ -126,7 +122,6 @@ export default function FilterToolbar({
             </select>
           </label>
 
-          {/* Quality */}
           <label className="flex flex-col gap-1.5 text-xs font-medium text-slate-400">
             <span>Quality</span>
             <select
@@ -141,7 +136,6 @@ export default function FilterToolbar({
             </select>
           </label>
 
-          {/* Sort */}
           <label className="flex flex-col gap-1.5 text-xs font-medium text-slate-400">
             <span>Sort By</span>
             <select

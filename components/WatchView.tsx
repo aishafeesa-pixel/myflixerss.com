@@ -72,7 +72,6 @@ export default function WatchView({
   const [subtitlesOn, setSubtitlesOn] = useState(true);
   const [copiedLink, setCopiedLink] = useState(false);
 
-  // Player state
   const [hasStarted, setHasStarted] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
   const [isMuted, setIsMuted] = useState(false);
@@ -101,7 +100,6 @@ export default function WatchView({
     return currentSeason.episodes.find((e) => e.number === episodeNum) || currentSeason.episodes[0];
   }, [currentSeason, episodeNum]);
 
-  // Simulated timer when fallback mode is active (if external sample CDN is blocked)
   useEffect(() => {
     if (!videoFallbackMode || !isPlaying) return;
     const interval = setInterval(() => {
@@ -117,7 +115,6 @@ export default function WatchView({
     return () => clearInterval(interval);
   }, [videoFallbackMode, isPlaying, playbackRate, duration]);
 
-  // Persist watch progress every few seconds while playing
   useEffect(() => {
     if (!hasStarted || duration <= 0) return;
     const pct = Math.round((currentTime / duration) * 100);
@@ -205,6 +202,7 @@ export default function WatchView({
     const nextEp = currentSeason.episodes.find((e) => e.number === episodeNum + 1);
     if (nextEp) {
       setEpisodeNum(nextEp.number);
+      resetPlaybackTrack();
       setHasStarted(true);
       setIsPlaying(true);
       return;
@@ -213,6 +211,7 @@ export default function WatchView({
     if (nextSeason && nextSeason.episodes[0]) {
       setSeasonNum(nextSeason.seasonNumber);
       setEpisodeNum(nextSeason.episodes[0].number);
+      resetPlaybackTrack();
       setHasStarted(true);
       setIsPlaying(true);
     }
@@ -242,7 +241,6 @@ export default function WatchView({
 
   return (
     <div className="relative pb-16">
-      {/* Cinema Lights-Off Dimming Backdrop */}
       {lightsOff && (
         <div
           onClick={() => setLightsOff(false)}
@@ -252,13 +250,12 @@ export default function WatchView({
       )}
 
       <div className="mx-auto max-w-[1380px] px-4 pt-6 sm:px-6 lg:px-8">
-        {/* Breadcrumb & Back */}
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <nav className="flex items-center gap-2 text-xs text-slate-400" aria-label="Breadcrumb">
             <button
               type="button"
               onClick={onBack}
-              className="hover:text-cyan-400 transition-colors"
+              className="transition-colors hover:text-cyan-400"
             >
               Home
             </button>
@@ -278,7 +275,6 @@ export default function WatchView({
           </button>
         </div>
 
-        {/* Theater Player Container */}
         <div
           ref={playerContainerRef}
           className={`relative overflow-hidden rounded-2xl border border-white/10 bg-black shadow-2xl ${
@@ -350,7 +346,7 @@ export default function WatchView({
                       setVideoFallbackMode(true);
                       setIsPlaying(true);
                     }}
-                    className="h-full w-full cursor-pointer object-contain bg-black"
+                    className="h-full w-full cursor-pointer bg-black object-contain"
                   />
                 ) : (
                   <div
@@ -375,7 +371,6 @@ export default function WatchView({
                   </div>
                 )}
 
-                {/* Closed Captions Overlay */}
                 {subtitlesOn && isPlaying && (
                   <div className="pointer-events-none absolute inset-x-0 bottom-16 flex justify-center px-4">
                     <span className="rounded bg-black/75 px-3 py-1 text-center text-xs text-white sm:text-sm">
@@ -389,9 +384,7 @@ export default function WatchView({
             )}
           </div>
 
-          {/* Custom Player Control Bar */}
           <div className="border-t border-white/[0.08] bg-[#12141b] px-4 py-3">
-            {/* Seek Bar */}
             <div className="mb-2.5 flex items-center gap-3">
               <span className="w-12 font-mono text-[11px] text-slate-400 tabular-nums">
                 {formatTime(currentTime)}
@@ -413,7 +406,6 @@ export default function WatchView({
               </span>
             </div>
 
-            {/* Playback Buttons */}
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <button
@@ -494,7 +486,6 @@ export default function WatchView({
           </div>
         </div>
 
-        {/* Multi-Server Switcher Bar */}
         <div className="mt-5 rounded-xl border border-white/[0.08] bg-[#151821] p-4 sm:p-5">
           <p className="text-center text-xs text-slate-400">
             If current server doesn&apos;t work please try other servers below:
@@ -526,7 +517,6 @@ export default function WatchView({
           </div>
         </div>
 
-        {/* TV Series Season & Episode Selector */}
         {item.type === 'tv' && item.seasons && currentSeason && (
           <div className="mt-5 rounded-xl border border-white/[0.08] bg-[#151821] p-4 sm:p-6">
             <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/[0.06] pb-4">
@@ -596,7 +586,6 @@ export default function WatchView({
           </div>
         )}
 
-        {/* Title Info & Metadata Section */}
         <div className="mt-6 rounded-xl border border-white/[0.08] bg-[#151821] p-5 sm:p-7">
           <div className="flex flex-col gap-6 md:flex-row md:gap-8">
             <div className="mx-auto w-44 shrink-0 sm:w-52 md:mx-0">
@@ -639,7 +628,6 @@ export default function WatchView({
                 </div>
               </div>
 
-              {/* Clean unboxed metadata bar */}
               <div className="mt-4 flex flex-wrap items-center gap-2.5 font-mono text-xs text-slate-300 tabular-nums">
                 <span className="font-semibold text-white">{item.quality}</span>
                 <span className="text-slate-600">·</span>
@@ -654,7 +642,6 @@ export default function WatchView({
                 {item.synopsis}
               </p>
 
-              {/* Details Grid */}
               <dl className="mt-6 grid grid-cols-1 gap-x-8 gap-y-3 border-t border-white/[0.07] pt-5 text-sm sm:grid-cols-2">
                 <div className="flex gap-2">
                   <dt className="w-24 shrink-0 text-slate-400">Released:</dt>
@@ -691,7 +678,6 @@ export default function WatchView({
                 </div>
               </dl>
 
-              {/* User Rating Bar */}
               <div className="mt-5 flex flex-wrap items-center gap-3 border-t border-white/[0.07] pt-4">
                 <span className="text-xs font-medium text-slate-400">Rate this title:</span>
                 <div className="flex items-center gap-1">
@@ -721,7 +707,6 @@ export default function WatchView({
           </div>
         </div>
 
-        {/* You May Also Like */}
         <section className="mt-10" aria-labelledby="related-heading">
           <h2
             id="related-heading"

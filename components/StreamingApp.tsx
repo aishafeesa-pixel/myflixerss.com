@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useMemo, useState, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { ChevronRight, Trash2 } from 'lucide-react';
 import TopNav, { type NavSection } from './TopNav';
@@ -10,7 +10,8 @@ import MediaCard from './MediaCard';
 import WatchView from './WatchView';
 import TrailerModal from './TrailerModal';
 import Footer from './Footer';
-import { CATALOG, type MediaItem } from '@/lib/catalog';
+import { ALL_GENRES, CATALOG, type MediaItem } from '@/lib/catalog';
+import { genreToSlug, slugToGenre } from '@/lib/site-config';
 
 interface HistoryEntry {
   id: string;
@@ -29,10 +30,10 @@ const DEFAULT_FILTERS: FilterState = {
   sort: 'trending',
 };
 
-const WATCHLIST_KEY = 'myflixerz_watchlist_v1';
-const HISTORY_KEY = 'myflixerz_history_v1';
-const RATINGS_KEY = 'myflixerz_ratings_v1';
-const STORAGE_EVENT = 'myflixerz-storage';
+const WATCHLIST_KEY = 'myflixer_watchlist_v1';
+const HISTORY_KEY = 'myflixer_history_v1';
+const RATINGS_KEY = 'myflixer_ratings_v1';
+const STORAGE_EVENT = 'myflixer-storage';
 
 function subscribeStorage(callback: () => void) {
   if (typeof window === 'undefined') return () => {};
@@ -61,15 +62,75 @@ function writeStorageJson(key: string, value: unknown) {
   }
 }
 
-export default function StreamingApp() {
-  const [activeNav, setActiveNav] = useState<NavSection>('home');
-  const [showFilters, setShowFilters] = useState(false);
-  const [filters, setFilters] = useState<FilterState>(DEFAULT_FILTERS);
+interface StreamingAppProps {
+  initialNav?: NavSection;
+  initialGenre?: string;
+  initialTitleSlug?: string;
+}
+
+function pushPath(path: string) {
+  if (typeof window !== 'undefined' && window.location.pathname !== path) {
+    window.history.pushState(null, '', path);
+  }
+}
+
+export default function StreamingApp({
+  initialNav = 'home',
+  initialGenre,
+  initialTitleSlug,
+}: StreamingAppProps) {
+  const [activeNav, setActiveNav] = useState<NavSection>(initialNav);
+  const [showFilters, setShowFilters] = useState<boolean>(Boolean(initialGenre));
+  const [filters, setFilters] = useState<FilterState>(() => {
+    if (initialNav === 'movies') return { ...DEFAULT_FILTERS, type: 'movie' };
+    if (initialNav === 'tv') return { ...DEFAULT_FILTERS, type: 'tv' };
+    if (initialNav === 'top-imdb') return { ...DEFAULT_FILTERS, sort: 'imdb' };
+    if (initialGenre) return { ...DEFAULT_FILTERS, genre: initialGenre };
+    return DEFAULT_FILTERS;
+  });
   const [searchQuery, setSearchQuery] = useState('');
   const [trendingTab, setTrendingTab] = useState<'movie' | 'tv'>('movie');
 
-  const [selectedTitle, setSelectedTitle] = useState<MediaItem | null>(null);
+  const [selectedTitle, setSelectedTitle] = useState<MediaItem | null>(() => {
+    if (!initialTitleSlug) return null;
+    return CATALOG.find((item) => item.slug === initialTitleSlug) ?? null;
+  });
   const [trailerItem, setTrailerItem] = useState<MediaItem | null>(null);
+
+  useEffect(() => {
+    const handlePopState = () => {
+      const path = window.location.pathname;
+      if (path.startsWith('/watch/')) {
+        const slug = path.replace('/watch/', '').split('/')[0];
+        const found = CATALOG.find((item) => item.slug === slug) ?? null;
+        setSelectedTitle(found);
+        return;
+      }
+      setSelectedTitle(null);
+      if (path === '/movies') {
+        setActiveNav('movies');
+        setFilters({ ...DEFAULT_FILTERS, type: 'movie' });
+      } else if (path === '/tv-shows') {
+        setActiveNav('tv');
+        setFilters({ ...DEFAULT_FILTERS, type: 'tv' });
+      } else if (path === '/top-imdb') {
+        setActiveNav('top-imdb');
+        setFilters({ ...DEFAULT_FILTERS, sort: 'imdb' });
+      } else if (path.startsWith('/genre/')) {
+        const gSlug = path.replace('/genre/', '').split('/')[0];
+        const matched = slugToGenre(gSlug, ALL_GENRES);
+        setActiveNav('home');
+        setShowFilters(Boolean(matched));
+        setFilters(matched ? { ...DEFAULT_FILTERS, genre: matched } : DEFAULT_FILTERS);
+      } else {
+        setActiveNav('home');
+        setShowFilters(false);
+        setFilters(DEFAULT_FILTERS);
+      }
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
 
   const watchlistRaw = useSyncExternalStore(
     subscribeStorage,
@@ -171,12 +232,16 @@ export default function StreamingApp() {
     setSearchQuery('');
     if (nav === 'movies') {
       setFilters({ ...DEFAULT_FILTERS, type: 'movie' });
+      pushPath('/movies');
     } else if (nav === 'tv') {
       setFilters({ ...DEFAULT_FILTERS, type: 'tv' });
+      pushPath('/tv-shows');
     } else if (nav === 'top-imdb') {
       setFilters({ ...DEFAULT_FILTERS, sort: 'imdb' });
+      pushPath('/top-imdb');
     } else {
       setFilters(DEFAULT_FILTERS);
+      pushPath('/');
     }
     if (typeof window !== 'undefined') {
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -188,6 +253,7 @@ export default function StreamingApp() {
     setActiveNav('home');
     setShowFilters(true);
     setFilters({ ...DEFAULT_FILTERS, genre });
+    pushPath(`/genre/${genreToSlug(genre)}`);
     if (typeof window !== 'undefined') {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -195,6 +261,7 @@ export default function StreamingApp() {
 
   const handleSelectTitle = (item: MediaItem) => {
     setSelectedTitle(item);
+    pushPath(`/watch/${item.slug}`);
     if (typeof window !== 'undefined') {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -298,8 +365,9 @@ export default function StreamingApp() {
     if (activeNav === 'movies') return 'All Movies';
     if (activeNav === 'tv') return 'All TV Shows';
     if (activeNav === 'top-imdb') return 'Top IMDb Rated';
+    if (filters.genre !== 'all') return `${filters.genre} Movies & TV Shows`;
     return 'Browse Catalog';
-  }, [activeNav, searchQuery]);
+  }, [activeNav, searchQuery, filters.genre]);
 
   return (
     <div className="flex min-h-screen flex-col bg-[#0f1014]">
@@ -326,7 +394,10 @@ export default function StreamingApp() {
               <WatchView
                 key={selectedTitle.id}
                 item={selectedTitle}
-                onBack={() => setSelectedTitle(null)}
+                onBack={() => {
+                  setSelectedTitle(null);
+                  pushPath('/');
+                }}
                 onSelectTitle={handleSelectTitle}
                 onSelectGenre={handleSelectGenre}
                 watchlistIds={watchlistIds}
@@ -346,7 +417,7 @@ export default function StreamingApp() {
               exit={{ opacity: 0 }}
               transition={{ duration: 0.16 }}
             >
-              {activeNav === 'home' && !searchQuery.trim() && (
+              {activeNav === 'home' && !searchQuery.trim() && filters.genre === 'all' && (
                 <HeroSpotlight
                   onSelectTitle={handleSelectTitle}
                   onOpenTrailer={(item) => setTrailerItem(item)}
@@ -357,7 +428,7 @@ export default function StreamingApp() {
                 />
               )}
 
-              {(activeNav !== 'home' || searchQuery.trim().length > 0) && (
+              {(activeNav !== 'home' || searchQuery.trim().length > 0 || filters.genre !== 'all') && (
                 <div className="border-b border-white/[0.06] bg-[#12141b] py-6">
                   <div className="mx-auto flex max-w-[1380px] flex-wrap items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
                     <div>
@@ -389,9 +460,8 @@ export default function StreamingApp() {
                   onReset={() => {
                     setFilters(DEFAULT_FILTERS);
                     setSearchQuery('');
-                    if (activeNav === 'movies' || activeNav === 'tv' || activeNav === 'top-imdb') {
-                      setActiveNav('home');
-                    }
+                    setActiveNav('home');
+                    pushPath('/');
                   }}
                   resultCount={filteredCatalog.length}
                 />
@@ -437,7 +507,6 @@ export default function StreamingApp() {
                 </section>
               ) : (
                 <div className="mx-auto max-w-[1380px] space-y-12 px-4 py-10 sm:px-6 lg:px-8">
-                  {/* Continue Watching */}
                   {continueWatchingItems.length > 0 && (
                     <section aria-labelledby="continue-heading">
                       <div className="mb-5 flex items-center justify-between gap-4">
@@ -471,7 +540,6 @@ export default function StreamingApp() {
                     </section>
                   )}
 
-                  {/* Trending Section with Movies / TV Shows Toggle */}
                   <section aria-labelledby="trending-heading">
                     <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
                       <div className="flex items-center gap-5">
@@ -532,7 +600,6 @@ export default function StreamingApp() {
                     </div>
                   </section>
 
-                  {/* Latest Movies */}
                   <section aria-labelledby="latest-movies-heading">
                     <div className="mb-5 flex items-center justify-between gap-4">
                       <h2
@@ -565,7 +632,6 @@ export default function StreamingApp() {
                     </div>
                   </section>
 
-                  {/* Latest TV Shows */}
                   <section aria-labelledby="latest-tv-heading">
                     <div className="mb-5 flex items-center justify-between gap-4">
                       <h2
@@ -598,7 +664,6 @@ export default function StreamingApp() {
                     </div>
                   </section>
 
-                  {/* Coming Soon */}
                   <section aria-labelledby="coming-soon-heading">
                     <div className="mb-5 flex items-center justify-between gap-4">
                       <h2
