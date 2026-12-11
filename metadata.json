@@ -1,0 +1,6 @@
+{
+  "name": "MyFlixerz",
+  "description": "Stream movies and TV series in HD with instant search, multi-server playback, episode guides, and personal watchlist.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
