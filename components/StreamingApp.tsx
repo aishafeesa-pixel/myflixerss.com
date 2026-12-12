@@ -66,6 +66,7 @@ interface StreamingAppProps {
   initialNav?: NavSection;
   initialGenre?: string;
   initialTitleSlug?: string;
+  initialSearchQuery?: string;
 }
 
 function pushPath(path: string) {
@@ -78,6 +79,7 @@ export default function StreamingApp({
   initialNav = 'home',
   initialGenre,
   initialTitleSlug,
+  initialSearchQuery = '',
 }: StreamingAppProps) {
   const [activeNav, setActiveNav] = useState<NavSection>(initialNav);
   const [showFilters, setShowFilters] = useState<boolean>(Boolean(initialGenre));
@@ -88,7 +90,7 @@ export default function StreamingApp({
     if (initialGenre) return { ...DEFAULT_FILTERS, genre: initialGenre };
     return DEFAULT_FILTERS;
   });
-  const [searchQuery, setSearchQuery] = useState('');
+  const [searchQuery, setSearchQuery] = useState(initialSearchQuery);
   const [trendingTab, setTrendingTab] = useState<'movie' | 'tv'>('movie');
 
   const [selectedTitle, setSelectedTitle] = useState<MediaItem | null>(() => {
@@ -241,7 +243,7 @@ export default function StreamingApp({
       pushPath('/top-imdb');
     } else {
       setFilters(DEFAULT_FILTERS);
-      pushPath('/');
+      pushPath('/home');
     }
     if (typeof window !== 'undefined') {
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -396,7 +398,7 @@ export default function StreamingApp({
                 item={selectedTitle}
                 onBack={() => {
                   setSelectedTitle(null);
-                  pushPath('/');
+                  pushPath('/home');
                 }}
                 onSelectTitle={handleSelectTitle}
                 onSelectGenre={handleSelectGenre}
